@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+:root {
+  --accent: #ff4d6d;
+  --bg: #0d0f1a;
+  --panel: #161a2b;
+  --panel2: #1e2339;
+  --line: #2b3250;
+  --text: #eef0ff;
+  --muted: #8d94b8;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.accent-bg {
+  background: var(--accent);
+}
+.accent-text {
+  color: var(--accent);
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: var(--panel2);
+  border: 2px solid var(--line);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.03em;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, background 0.12s;
+  user-select: none;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+.btn-small {
+  padding: 8px 14px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0f1222;
+  border: 2px solid var(--line);
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+}
+.input:focus {
+  border-color: var(--accent);
+}
+
+.chip {
+  border: 2px solid var(--line);
+  background: var(--panel2);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.12s, transform 0.12s;
+}
+.chip:hover {
+  border-color: var(--muted);
+}
+.chip-active {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent) inset;
+}
+
+@keyframes floaty {
+  0% {
+    transform: translateY(110vh) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-20vh) rotate(360deg);
+  }
+}
+.floaty {
+  position: absolute;
+  top: 0;
+  animation: floaty linear infinite;
+  opacity: 0.18;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.pop {
+  animation: pop 0.25s ease-out;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+.touch-btn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font-weight: 800;
+  backdrop-filter: blur(3px);
+}
+.touch-btn.down {
+  background: var(--accent);
+  border-color: #fff;
+}
