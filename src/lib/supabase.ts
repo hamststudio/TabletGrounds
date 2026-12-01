@@ -7,7 +7,7 @@ export function getSupabase(): SupabaseClient {
   if (!client) {
     client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
-      realtime: { params: { eventsPerSecond: 30 } },
+      realtime: { params: { eventsPerSecond: 60 } },
     });
   }
   return client;

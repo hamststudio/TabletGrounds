@@ -119,11 +119,17 @@ export function Scenarios({ go, onSolo, onRoom }: { go: (s: string) => void; onS
 export function RoomQueue({ kind, go, onReady }: { kind: "zombie" | "bomb"; go: (s: string) => void; onReady: (kind: "zombie" | "bomb", r: RoomJoined, sid: string) => void }) {
   const { profile, userId } = useApp();
   const [err, setErr] = useState<string | null>(null);
+  const [secs, setSecs] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const sidRef = useRef("");
 
   useEffect(() => {
     if (!profile) return;
     if (!sidRef.current) sidRef.current = `${(userId || "u").slice(0, 8)}-${Math.random().toString(36).slice(2, 10)}`;
+    setErr(null);
+    setSecs(0);
+    // joinRoom возвращает отмену именно ВХОДА: после onReady канал принадлежит игре
+    // (link), поэтому размонтирование этого экрана больше не обрывает приём сообщений.
     const cancel = joinRoom(
       kind,
       { id: sidRef.current, name: profile.username, avatar: profile.avatar },
@@ -132,9 +138,13 @@ export function RoomQueue({ kind, go, onReady }: { kind: "zombie" | "bomb"; go: 
         onError: (m) => setErr(m),
       },
     );
-    return cancel;
+    const t = setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => {
+      cancel();
+      clearInterval(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [attempt]);
 
   return (
     <Background>
@@ -142,7 +152,12 @@ export function RoomQueue({ kind, go, onReady }: { kind: "zombie" | "bomb"; go: 
         <Title>{kind === "zombie" ? "Зомби: онлайн" : "Бомба"}</Title>
         <div className="panel py-8">
           {err ? (
-            <p style={{ color: "#ff8a8a" }}>{err}</p>
+            <>
+              <p style={{ color: "#ff8a8a" }}>{err}</p>
+              <button className="btn btn-small btn-primary mt-4" onClick={() => setAttempt((a) => a + 1)}>
+                Повторить
+              </button>
+            </>
           ) : (
             <>
               <svg className="spin mx-auto mb-4" width="56" height="56" viewBox="0 0 50 50" aria-hidden>
@@ -153,6 +168,11 @@ export function RoomQueue({ kind, go, onReady }: { kind: "zombie" | "bomb"; go: 
               <div className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
                 {kind === "bomb" ? "Раунд начнётся, когда в комнате будет минимум 2 игрока. Те, кто зайдёт позже, наблюдают до следующего раунда." : "К вам могут присоединиться другие игроки."}
               </div>
+              {secs >= 12 && (
+                <div className="mt-3 text-xs" style={{ color: "#ffb86b" }}>
+                  Подключение занимает дольше обычного ({secs} с). Если ничего не происходит, проверьте интернет и включённую опцию «Allow public access» в Supabase → Realtime → Settings.
+                </div>
+              )}
             </>
           )}
         </div>
@@ -212,11 +232,15 @@ export function Queue({ go, onFound }: { go: (s: string) => void; onFound: (m: M
   const [err, setErr] = useState<string | null>(null);
   const [found, setFound] = useState<MatchFound | null>(null);
   const [secs, setSecs] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const sidRef = useRef("");
 
   useEffect(() => {
     if (!profile) return;
     if (!sidRef.current) sidRef.current = `${(userId || "u").slice(0, 8)}-${Math.random().toString(36).slice(2, 10)}`;
+    setErr(null);
+    setFound(null);
+    setSecs(0);
     let startTimer: ReturnType<typeof setTimeout> | null = null;
     let foundLink: MatchFound | null = null;
     const cancel = findMatch(
@@ -236,16 +260,20 @@ export function Queue({ go, onFound }: { go: (s: string) => void; onFound: (m: M
     );
     const t = setInterval(() => setSecs((s) => s + 1), 1000);
     return () => {
+      // cancel() отменяет только ПОИСК. Если матч уже передан в игру (onFound(m) вызван),
+      // канал принадлежит игре и живёт дальше - раньше именно эта отмена глушила приём
+      // всех сообщений соперника сразу после старта боя.
       cancel();
       clearInterval(t);
       if (startTimer) clearTimeout(startTimer);
       if (foundLink) {
+        // соперник найден, но бой не начался (нажали «Отмена») - сообщаем ему и закрываем канал
         foundLink.link.send("left", {});
         foundLink.link.close();
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [attempt]);
 
   return (
     <Background>
@@ -253,7 +281,12 @@ export function Queue({ go, onFound }: { go: (s: string) => void; onFound: (m: M
         <Title>Публичная арена</Title>
         <div className="panel py-8">
           {err ? (
-            <p style={{ color: "#ff8a8a" }}>{err}</p>
+            <>
+              <p style={{ color: "#ff8a8a" }}>{err}</p>
+              <button className="btn btn-small btn-primary mt-4" onClick={() => setAttempt((a) => a + 1)}>
+                Повторить
+              </button>
+            </>
           ) : found ? (
             <>
               <div className="mb-3 text-xl font-black accent-text">Соперник найден</div>
